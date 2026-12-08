@@ -3,7 +3,9 @@
 import os, shutil, html
 
 SITE = {"en": "Bab-el-Mandeb Policy Centre", "fr": "Centre de politiques de Bab-el-Mandeb"}
-CONTACT_EMAIL = ""      # set at launch, e.g. "contact@babelmandebpolicycentre.org"
+CONTACT_EMAIL = "djamauk@gmail.com"   # replace with a domain address at launch
+CONTACT_PHONE = "+253 364899"
+CONTACT_ADDRESS = "Barwaqo 2, Phase 2, Balbala, Djibouti"
 NOINDEX = True          # set False at launch (also edit public/robots.txt rule)
 BASE_URL = ""           # set at launch, e.g. "https://babelmandebpolicycentre.org"
 
@@ -155,7 +157,7 @@ def layout(lang, page, title, body, desc):
 <nav aria-label="Main">{nav}<a class="lang" href="{path(other,page)}" hreflang="{other}" lang="{other}">{t['lang']}</a></nav></div></header>
 <div class="status"><div class="wrap">{esc(t['status'])}</div></div>
 {body}
-<footer><div class="wrap"><div><strong>{esc(SITE[lang])}</strong><br>{esc(t['foot'])}</div><div>{esc(t['privacy'])}<br>© 2026 BMPC</div></div></footer>
+<footer><div class="wrap"><div><strong>{esc(SITE[lang])}</strong><br>{esc(t['foot'])}</div><div>{esc(CONTACT_ADDRESS)}<br><a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a> · {esc(CONTACT_PHONE)}<br>{esc(t['privacy'])} © 2026 BMPC</div></div></footer>
 </body></html>'''
 
 def title_block(h): return f'<div class="page-title"><div class="wrap"><h1>{esc(h)}</h1></div></div>'
@@ -186,7 +188,8 @@ def build_page(lang, page):
         body = title_block(t["pub_h"]) + f'<section><div class="wrap prose"><p>{esc(t["pub_p"])}</p><div class="card"><p>{esc(t["pub_soon"])}</p></div></div></section>'
         return layout(lang, page, t["pub_h"], body, t["pub_p"])
     if page == "contact":
-        c = f'<a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a>' if CONTACT_EMAIL else esc(t["contact_none"])
+        c = (f'<a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a><br>'
+             f'<a href="tel:{CONTACT_PHONE.replace(" ","")}">{esc(CONTACT_PHONE)}</a><br>{esc(CONTACT_ADDRESS)}')
         body = title_block(t["contact_h"]) + f'<section><div class="wrap prose"><p>{esc(t["contact_p"])}</p><p><strong>{c}</strong></p><h2>{esc(t["call_h"])}</h2><p>{esc(t["call_p"])}</p></div></section>'
         return layout(lang, page, t["contact_h"], body, t["contact_p"])
 
@@ -202,6 +205,7 @@ def main():
             rel = path(lang, page).lstrip("/")
             write(os.path.join(root, rel, "index.html"), build_page(lang, page))
     write(root + "/assets/favicon.svg", LOGO.replace(' aria-hidden="true"', '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' width="40" height="40"', ''))
+    write(root + "/assets/logo.svg", LOGO.replace(' aria-hidden="true"', '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' width="40" height="40"', ' width="256" height="256"'))
     write(root + "/robots.txt", "User-agent: *\nDisallow: /\n" if NOINDEX else "User-agent: *\nAllow: /\n")
     write(root + "/404.html", layout("en", "index", "Not found", '<section><div class="wrap prose"><h2>Page not found / Page introuvable</h2><p><a href="/">Home</a> · <a href="/fr/">Accueil</a></p></div></section>', "Not found"))
     print("built", sum(len(f) for _,_,f in os.walk(root)), "files")
